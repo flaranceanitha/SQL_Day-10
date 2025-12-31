@@ -1,0 +1,73 @@
+
+Triggers Assignment
+1. Write SQL statement for before insert trigger
+
+CREATE TABLE Employee (
+    emp_id INT PRIMARY KEY AUTO_INCREMENT,
+    emp_name VARCHAR(50),
+    salary INT
+);
+
+
+DELIMITER //
+
+CREATE TRIGGER before_employee_insert
+BEFORE INSERT ON Employee
+FOR EACH ROW
+BEGIN
+    IF NEW.salary IS NULL THEN
+        SET NEW.salary = 15000;
+    END IF;
+END;
+//
+
+DELIMITER ;
+
+INSERT INTO Employee (emp_name, salary)
+VALUES ('Anitha', NULL);
+
+INSERT INTO Employee (emp_name, salary)
+VALUES ('Rahul', 25000);
+
+SELECT * FROM Employee;
+
+
+OUTPUT:
+
+emp_id emp_name salary
+1	Anitha	15000
+2	Rahul	25000
+
+
+2. write SQL statement for before delete trigger
+
+CREATE TABLE Employee_Backup (
+    emp_id INT,
+    emp_name VARCHAR(50),
+    salary INT,
+    deleted_date TIMESTAMP
+);
+
+DELIMITER //
+
+CREATE TRIGGER before_employee_delete
+BEFORE DELETE ON Employee
+FOR EACH ROW
+BEGIN
+    INSERT INTO Employee_Backup
+    VALUES (OLD.emp_id, OLD.emp_name, OLD.salary, NOW());
+END;
+//
+
+DELIMITER ;
+
+INSERT INTO Employee (emp_name, salary) VALUES 
+('Anitha', 20000),
+('Rahul', 25000);
+DELETE FROM Employee WHERE emp_id = 1;
+SELECT * FROM Employee_Backup;
+
+OUTPUT:
+emp_id emp_name salary deleted_date
+1	Anitha	15000	2025-12-31 19:03:43
+
